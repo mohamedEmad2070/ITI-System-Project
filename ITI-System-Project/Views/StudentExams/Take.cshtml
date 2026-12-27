@@ -1,9 +1,70 @@
-@model OpenAttempt
+@model TakeExamViewModel
 @{
     ViewData["Title"] = Model.ExamName;
 }
 
-<h1 class="h3">@Model.ExamName</h1>
-<p>@Model.CourseName. Ends at @Model.EndsAt.ToString("yyyy-MM-dd HH:mm").</p>
-<p class="text-muted">Questions are added in the next step.</p>
-<a asp-action="Index">Back to my exams</a>
+<div class="sticky-top bg-white border-bottom py-2 mb-3 d-flex justify-content-between">
+    <span>@Model.ExamName (@Model.CourseName)</span>
+    <span>Time left: <strong id="timer"></strong></span>
+</div>
+
+<p id="status" class="text-danger" role="alert"></p>
+
+<form id="exam" asp-action="Finish" asp-route-id="@Model.AttemptId" method="post">
+    @for (var i = 0; i < Model.Questions.Count; i++)
+    {
+        var q = Model.Questions[i];
+        <fieldset class="mb-4">
+            <legend class="fs-5">@(i + 1). @q.Text <small class="text-muted">(@q.Mark.ToString("0.##") marks)</small></legend>
+            @foreach (var c in q.Choices)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" id="c@(c.ChoiceId)"
+                           name="answers[@q.QuestionId]" value="@c.ChoiceId"
+                           data-question="@q.QuestionId" checked="@(q.SelectedChoiceId == c.ChoiceId)" />
+                    <label class="form-check-label" for="c@(c.ChoiceId)">@c.Text</label>
+                </div>
+            }
+        </fieldset>
+    }
+    <button type="submit" class="btn btn-success">Finish exam</button>
+</form>
+
+@section Scripts {
+    <script>
+        const form = document.getElementById('exam');
+        const status = document.getElementById('status');
+        const token = form.querySelector('[name="__RequestVerificationToken"]').value;
+        const saveUrl = '@Url.Action("SaveAnswer", new { id = Model.AttemptId })';
+        const endsAt = Date.now() + @Model.SecondsLeft * 1000;
+
+        form.addEventListener('change', async e => {
+            const body = new URLSearchParams({
+                questionId: e.target.dataset.question,
+                choiceId: e.target.value,
+                __RequestVerificationToken: token
+            });
+            try {
+                const response = await fetch(saveUrl, { method: 'POST', body });
+                status.textContent = response.ok && !response.redirected
+                    ? '' : 'The answer was not saved. Refresh the page.';
+            } catch {
+                status.textContent = 'No connection. The answer was not saved.';
+            }
+        });
+
+        form.addEventListener('submit', e => {
+            if (!confirm('Finish the exam? You cannot change your answers after that.'))
+                e.preventDefault();
+        });
+
+        function tick() {
+            const left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+            document.getElementById('timer').textContent =
+                Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+            if (left === 0) form.submit();   // no confirm when time is over
+            else setTimeout(tick, 1000);
+        }
+        tick();
+    </script>
+}

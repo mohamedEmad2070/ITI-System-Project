@@ -1,0 +1,11 @@
+@model ExamResultViewModel
+@{
+    ViewData["Title"] = "Result";
+}
+
+<h1 class="h3">@Model.ExamName</h1>
+<div class="alert @(Model.Result == "Pass" ? "alert-success" : "alert-danger")">
+    @Model.Result: @Model.Grade.ToString("0.##") of @Model.Total.ToString("0.##").
+    Pass mark is @Model.PassMarks.ToString("0.##").
+</div>
+<a asp-action="Index">Back to my exams</a>
