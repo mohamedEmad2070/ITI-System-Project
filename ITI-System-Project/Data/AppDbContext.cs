@@ -16,6 +16,8 @@ public partial class AppDbContext : DbContext
     {
     }
 
+
+
     public virtual DbSet<Answer> Answers { get; set; }
 
     public virtual DbSet<Branch> Branches { get; set; }
@@ -54,6 +56,7 @@ public partial class AppDbContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         => optionsBuilder.UseSqlServer("Name=ConnectionStrings:Default");
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
