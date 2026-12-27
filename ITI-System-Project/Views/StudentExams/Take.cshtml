@@ -1,0 +1,9 @@
+@model OpenAttempt
+@{
+    ViewData["Title"] = Model.ExamName;
+}
+
+<h1 class="h3">@Model.ExamName</h1>
+<p>@Model.CourseName. Ends at @Model.EndsAt.ToString("yyyy-MM-dd HH:mm").</p>
+<p class="text-muted">Questions are added in the next step.</p>
+<a asp-action="Index">Back to my exams</a>
