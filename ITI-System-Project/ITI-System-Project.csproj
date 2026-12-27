@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>ITI_System_Project</RootNamespace>
+    <UserSecretsId>1c06b4c9-4889-4e60-bed2-4a7a8e554565</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
