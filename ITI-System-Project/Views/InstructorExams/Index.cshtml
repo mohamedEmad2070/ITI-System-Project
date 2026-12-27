@@ -1,0 +1,35 @@
+@model List<InstructorExamItem>
+@{
+    ViewData["Title"] = "My exams";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 m-0">My exams</h1>
+    <a class="btn btn-primary" asp-action="Create">Generate exam</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Exam</th><th>Course</th><th>Date</th><th>Minutes</th>
+                <th>Pass mark</th><th>Questions</th><th>Attempts</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var e in Model)
+            {
+                <tr>
+                    <td>@e.ExamName</td>
+                    <td>@e.CourseName</td>
+                    <td>@e.ExamDate.ToString("yyyy-MM-dd")</td>
+                    <td>@e.DurationMinutes</td>
+                    <td>@e.PassMarks.ToString("0.##")</td>
+                    <td>@e.Questions</td>
+                    <td>@e.Attempts</td>
+                    <td><a asp-action="Details" asp-route-id="@e.ExamId">View</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,23 @@
+@model ExamDetailsViewModel
+@{
+    ViewData["Title"] = Model.ExamName;
+    var number = 1;
+}
+
+<h1 class="h3 mb-3">@Model.ExamName</h1>
+
+@foreach (var q in Model.Questions)
+{
+    var first = q.First();
+    <h2 class="fs-5">@(number++). @first.QuestionText <small class="text-muted">(@first.Mark.ToString("0.##") marks)</small></h2>
+    <ul>
+        @foreach (var c in q)
+        {
+            <li class="@(Model.CorrectChoiceIds.Contains(c.ChoiceId) ? "text-success fw-bold" : "")">
+                @c.ChoiceText @(Model.CorrectChoiceIds.Contains(c.ChoiceId) ? "(correct)" : "")
+            </li>
+        }
+    </ul>
+}
+
+<a asp-action="Index">Back to my exams</a>
