@@ -1,0 +1,12 @@
+@model ReportFilter
+
+<div class="col-sm-4">
+    <label class="form-label" for="@Model.Name">@Model.Label</label>
+    <select class="form-select" id="@Model.Name" name="@Model.Name" required>
+        <option value="">Choose</option>
+        @foreach (var option in Model.Options)
+        {
+            <option value="@option.Value" selected="@option.Selected">@option.Text</option>
+        }
+    </select>
+</div>

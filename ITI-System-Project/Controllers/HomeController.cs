@@ -17,9 +17,7 @@ public class HomeController : Controller
         return View();
     }
 
-    // Temporary: to test role authorization
-    [Authorize(Roles = "Admin")]
-    public IActionResult AdminOnly() => Content("Admin area");
+ 
 
     [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

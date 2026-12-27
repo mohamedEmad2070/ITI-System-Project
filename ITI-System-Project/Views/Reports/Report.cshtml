@@ -1,0 +1,56 @@
+@model ReportViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<h1 class="h3 mb-3">@Model.Title</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    @foreach (var filter in Model.Filters)
+    {
+        <partial name="_Filter" model="filter" />
+    }
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Show</button>
+    </div>
+</form>
+
+@if (Model.Error is not null)
+{
+    <div class="alert alert-warning" role="alert">@Model.Error</div>
+}
+else if (Model.Columns is not null)
+{
+    if (Model.Rows.Count == 0)
+    {
+        <p>No data for this choice.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        @foreach (var column in Model.Columns)
+                        {
+                            <th>@column.Replace('_', ' ')</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            @foreach (var value in row)
+                            {
+                                <td>@value</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+<a asp-action="Index">All reports</a>

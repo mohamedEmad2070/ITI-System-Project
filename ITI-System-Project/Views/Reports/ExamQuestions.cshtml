@@ -1,0 +1,31 @@
+@model ExamReportViewModel
+@{
+    ViewData["Title"] = "Exam questions";
+    var number = 1;
+}
+
+<h1 class="h3 mb-3">Exam questions</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <partial name="_Filter" model="Model.Exam" />
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Show</button>
+    </div>
+</form>
+
+@if (Model.Questions is not null)
+{
+    foreach (var question in Model.Questions)
+    {
+        var first = question.First();
+        <h2 class="fs-5">@(number++). @first.QuestionText <small class="text-muted">(@first.Mark.ToString("0.##") marks)</small></h2>
+        <ol type="a">
+            @foreach (var choice in question)
+            {
+                <li>@choice.ChoiceText</li>
+            }
+        </ol>
+    }
+}
+
+<a asp-action="Index">All reports</a>
