@@ -21,9 +21,15 @@ public class NewAttemptRow
 
 public record OpenAttempt(int AttemptId, string ExamName, string CourseName, DateTime EndsAt);
 
+// A submitted attempt listed under "Results"
+public record PastAttempt(
+    int AttemptId, string ExamName, string CourseName, DateTime? SubmitTime,
+    decimal Grade, decimal Total, string Result);
+
 public record StudentExamsViewModel(
     List<OpenAttempt> InProgress,
-    List<AvailableExamRow> Available);
+    List<AvailableExamRow> Available,
+    List<PastAttempt> Past);
 
 // Row returned by dbo.usp_GetExamQuestions (one row per choice)
 public class ExamQuestionRow

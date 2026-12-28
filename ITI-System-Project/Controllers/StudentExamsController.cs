@@ -28,9 +28,22 @@ public class StudentExamsController : Controller
 
         var open = await OpenAttempts().ToListAsync();
 
+        // Submitted attempts of this student only, newest first
+        var past = await (
+            from a in _db.ExamAttempts
+            join r in _db.VAttemptResults on a.AttemptId equals r.AttemptId
+            join t in _db.VExamTotals on a.ExamId equals t.ExamId
+            where a.Student.UserId == userId && a.AttemptStatus == "Submitted"
+            orderby a.SubmitTime descending
+            select new PastAttempt(
+                a.AttemptId, a.Exam.ExamName, a.Exam.InstructorCourse.Course.CourseName,
+                a.SubmitTime, r.TotalGrade ?? 0, t.TotalMarks ?? 0, r.Result!))
+            .ToListAsync();
+
         return View(new StudentExamsViewModel(
             open.Select(ToOpenAttempt).ToList(),
-            available));
+            available,
+            past));
     }
 
     [HttpPost, ValidateAntiForgeryToken]

@@ -19,7 +19,7 @@
                 <h3 class="h5 mb-1">@a.ExamName</h3>
                 <div>@a.CourseName. Ends @a.EndsAt.ToString("yyyy-MM-dd 'at' HH:mm").</div>
             </div>
-            <a class="btn btn-primary" asp-action="Take" asp-route-id="@a.AttemptId"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Continue exam</a>
+            <a class="btn btn-primary" asp-action="Take" asp-route-id="@a.AttemptId"><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg> Continue exam</a>
         </div>
     }
 }
@@ -27,7 +27,7 @@
 <h2 class="h5">Available</h2>
 @if (Model.Available.Count == 0)
 {
-    <div class="paper empty"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>No new exams right now. New exams for your track will appear here.</div>
+    <div class="paper empty"><svg class="icon" aria-hidden="true"><use href="#i-inbox" /></svg>No new exams right now. New exams for your track will appear here.</div>
 }
 else
 {
@@ -47,8 +47,40 @@ else
                         <td class="num">@e.PassMarks.ToString("0.##")</td>
                         <td class="text-end">
                             <form asp-action="Start" asp-route-examId="@e.ExamId" method="post">
-                                <button type="submit" class="btn btn-primary btn-sm text-nowrap"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Start exam</button>
+                                <button type="submit" class="btn btn-primary btn-sm text-nowrap"><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg> Start exam</button>
                             </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2 class="h5">Results</h2>
+@if (Model.Past.Count == 0)
+{
+    <div class="paper empty"><svg class="icon" aria-hidden="true"><use href="#i-award" /></svg>No results yet. Exams you finish will appear here.</div>
+}
+else
+{
+    <div class="paper table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>Exam</th><th>Course</th><th>Submitted</th><th class="num">Grade</th><th>Result</th><th><span class="visually-hidden">Action</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Past)
+                {
+                    var passed = p.Result == "Pass";
+                    <tr>
+                        <td class="fw-bold">@p.ExamName</td>
+                        <td>@p.CourseName</td>
+                        <td class="text-nowrap">@p.SubmitTime?.ToString("yyyy-MM-dd")</td>
+                        <td class="num text-nowrap">@p.Grade.ToString("0.##") / @p.Total.ToString("0.##")</td>
+                        <td><span class="badge-state @(passed ? "pass" : "fail")">@(passed ? "Passed" : "Failed")</span></td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-secondary btn-sm text-nowrap" asp-action="Result" asp-route-id="@p.AttemptId">View result</a>
                         </td>
                     </tr>
                 }
