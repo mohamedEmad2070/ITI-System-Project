@@ -1,14 +1,12 @@
 @{
     ViewData["Title"] = "Reports";
 }
-
-<h1 class="h3 mb-3">Reports</h1>
-
-<div class="list-group col-md-6">
-    <a class="list-group-item list-group-item-action" asp-action="StudentsByTrack">Students by track</a>
-    <a class="list-group-item list-group-item-action" asp-action="StudentGrades">Student grades</a>
-    <a class="list-group-item list-group-item-action" asp-action="InstructorCourses">Instructor courses</a>
-    <a class="list-group-item list-group-item-action" asp-action="CourseTopics">Course topics</a>
-    <a class="list-group-item list-group-item-action" asp-action="ExamQuestions">Exam questions</a>
-    <a class="list-group-item list-group-item-action" asp-action="StudentAnswers">Student answers</a>
+<div class="page-head"><h1>Reports</h1></div>
+<div class="tiles">
+<a class="tile-card" asp-controller="Reports" asp-action="StudentsByTrack"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><span><strong>Students by track</strong><span class="d-block text-muted">Student details for one track</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+<a class="tile-card" asp-controller="Reports" asp-action="StudentGrades"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-award"/></svg></span><span><strong>Student grades</strong><span class="d-block text-muted">Grades and percentages for a student</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+<a class="tile-card" asp-controller="Reports" asp-action="InstructorCourses"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-user-check"/></svg></span><span><strong>Instructor courses</strong><span class="d-block text-muted">Courses taught and students in each</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+<a class="tile-card" asp-controller="Reports" asp-action="CourseTopics"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-book-open"/></svg></span><span><strong>Course topics</strong><span class="d-block text-muted">Topics in one course</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+<a class="tile-card" asp-controller="Reports" asp-action="ExamQuestions"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-circle-help"/></svg></span><span><strong>Exam questions</strong><span class="d-block text-muted">Questions and choices in one exam</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+<a class="tile-card" asp-controller="Reports" asp-action="StudentAnswers"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-list-checks"/></svg></span><span><strong>Student answers</strong><span class="d-block text-muted">What a student chose in an exam</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
 </div>

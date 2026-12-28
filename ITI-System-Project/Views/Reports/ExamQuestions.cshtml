@@ -3,29 +3,40 @@
     ViewData["Title"] = "Exam questions";
     var number = 1;
 }
-
-<h1 class="h3 mb-3">Exam questions</h1>
-
-<form method="get" class="row g-2 align-items-end mb-3">
+<div class="page-head">
+    <h1>Exam questions</h1>
+    <a class="no-print" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg> All reports</a>
+</div>
+<form method="get" class="paper row g-2 align-items-end mx-0 no-print">
     <partial name="_Filter" model="Model.Exam" />
-    <div class="col-auto">
-        <button type="submit" class="btn btn-primary">Show</button>
-    </div>
+    <div class="col-auto"><button type="submit" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg> Show report</button></div>
 </form>
 
-@if (Model.Questions is not null)
+@if (Model.Questions is null)
 {
-    foreach (var question in Model.Questions)
-    {
-        var first = question.First();
-        <h2 class="fs-5">@(number++). @first.QuestionText <small class="text-muted">(@first.Mark.ToString("0.##") marks)</small></h2>
-        <ol type="a">
-            @foreach (var choice in question)
-            {
-                <li>@choice.ChoiceText</li>
-            }
-        </ol>
-    }
+    <p>Choose an exam, then select “Show report”.</p>
 }
-
-<a asp-action="Index">All reports</a>
+else if (Model.Questions.Count == 0)
+{
+    <div class="paper">This exam has no questions.</div>
+}
+else
+{
+    <div class="page-head">
+        <span>@Model.Questions.Count questions</span>
+        <button type="button" class="btn btn-outline-secondary no-print" data-print><svg class="icon" aria-hidden="true"><use href="#i-printer"/></svg> Print</button>
+    </div>
+    <div class="paper">
+        @foreach (var question in Model.Questions)
+        {
+            var first = question.First();
+            <h2 class="fs-5">@(number++). @first.QuestionText <small class="text-muted">(@first.Mark.ToString("0.##") marks)</small></h2>
+            <ol type="A">
+                @foreach (var choice in question)
+                {
+                    <li>@choice.ChoiceText</li>
+                }
+            </ol>
+        }
+    </div>
+}

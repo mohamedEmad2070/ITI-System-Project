@@ -2,8 +2,7 @@
 @{
     ViewData["Title"] = "My exams";
 }
-
-<h1 class="h3 mb-3">My exams</h1>
+<div class="page-head"><h1>My exams</h1></div>
 
 @if (TempData["Error"] is string error)
 {
@@ -13,48 +12,42 @@
 @if (Model.InProgress.Count > 0)
 {
     <h2 class="h5">In progress</h2>
-    <ul class="list-group mb-4">
-        @foreach (var a in Model.InProgress)
-        {
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                <span>@a.ExamName (@a.CourseName)</span>
-                <a class="btn btn-warning btn-sm" asp-action="Take" asp-route-id="@a.AttemptId">Continue</a>
-            </li>
-        }
-    </ul>
+    @foreach (var a in Model.InProgress)
+    {
+        <div class="paper page-head border-primary border-2">
+            <div>
+                <h3 class="h5 mb-1">@a.ExamName</h3>
+                <div>@a.CourseName. Ends @a.EndsAt.ToString("yyyy-MM-dd 'at' HH:mm").</div>
+            </div>
+            <a class="btn btn-primary" asp-action="Take" asp-route-id="@a.AttemptId"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Continue exam</a>
+        </div>
+    }
 }
 
 <h2 class="h5">Available</h2>
 @if (Model.Available.Count == 0)
 {
-    <p>There are no new exams for you right now.</p>
+    <div class="paper empty"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>No new exams right now. New exams for your track will appear here.</div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table align-middle">
+    <div class="paper table-responsive">
+        <table class="table">
             <thead>
-                <tr>
-                    <th>Exam</th>
-                    <th>Course</th>
-                    <th>Date</th>
-                    <th>Minutes</th>
-                    <th>Pass mark</th>
-                    <th></th>
-                </tr>
+                <tr><th>Exam</th><th>Course</th><th>Date</th><th class="num">Minutes</th><th class="num">Pass mark</th><th><span class="visually-hidden">Action</span></th></tr>
             </thead>
             <tbody>
                 @foreach (var e in Model.Available)
                 {
                     <tr>
-                        <td>@e.ExamName</td>
+                        <td class="fw-bold">@e.ExamName</td>
                         <td>@e.CourseName</td>
-                        <td>@e.ExamDate.ToString("yyyy-MM-dd")</td>
-                        <td>@e.DurationMinutes</td>
-                        <td>@e.PassMarks.ToString("0.##")</td>
-                        <td>
+                        <td class="text-nowrap">@e.ExamDate.ToString("yyyy-MM-dd")</td>
+                        <td class="num">@e.DurationMinutes</td>
+                        <td class="num">@e.PassMarks.ToString("0.##")</td>
+                        <td class="text-end">
                             <form asp-action="Start" asp-route-examId="@e.ExamId" method="post">
-                                <button type="submit" class="btn btn-primary btn-sm">Start exam</button>
+                                <button type="submit" class="btn btn-primary btn-sm text-nowrap"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Start exam</button>
                             </form>
                         </td>
                     </tr>

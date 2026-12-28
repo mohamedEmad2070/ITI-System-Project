@@ -1,8 +1,31 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
+<div class="hero">
+    <h1>Welcome back, @User.Identity?.Name</h1>
+    <p>Choose what you want to do.</p>
+</div>
+<div class="tiles">
+    @if (User.IsInRole("Student"))
+    {
+        <a class="tile-card" asp-controller="StudentExams" asp-action="Index"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-file-text"/></svg></span><span><strong>My exams</strong><span class="d-block text-muted">Continue or start an exam</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+    }
+    else if (User.IsInRole("Instructor"))
+    {
+        <a class="tile-card" asp-controller="InstructorExams" asp-action="Create"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-circle-plus"/></svg></span><span><strong>Generate exam</strong><span class="d-block text-muted">Build a random exam from a course</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+
+        <a class="tile-card" asp-controller="InstructorExams" asp-action="Index"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-file-text"/></svg></span><span><strong>My exams</strong><span class="d-block text-muted">Review exams and correct answers</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+
+    }
+    else if (User.IsInRole("Admin"))
+    {
+        <a class="tile-card" asp-controller="Reports" asp-action="StudentsByTrack"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><span><strong>Students by track</strong><span class="d-block text-muted">Student details for one track</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+<a class="tile-card" asp-controller="Reports" asp-action="StudentGrades"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-award"/></svg></span><span><strong>Student grades</strong><span class="d-block text-muted">Grades and percentages for a student</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+<a class="tile-card" asp-controller="Reports" asp-action="InstructorCourses"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-user-check"/></svg></span><span><strong>Instructor courses</strong><span class="d-block text-muted">Courses taught and students in each</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+<a class="tile-card" asp-controller="Reports" asp-action="CourseTopics"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-book-open"/></svg></span><span><strong>Course topics</strong><span class="d-block text-muted">Topics in one course</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+<a class="tile-card" asp-controller="Reports" asp-action="ExamQuestions"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-circle-help"/></svg></span><span><strong>Exam questions</strong><span class="d-block text-muted">Questions and choices in one exam</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+<a class="tile-card" asp-controller="Reports" asp-action="StudentAnswers"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-list-checks"/></svg></span><span><strong>Student answers</strong><span class="d-block text-muted">What a student chose in an exam</span></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+
+    }
 </div>
