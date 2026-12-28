@@ -2,55 +2,83 @@
 @{
     ViewData["Title"] = Model.Title;
 }
+@functions {
+    static string Heading(string column)
+    {
+        var text = column.Replace("_id", " ID").Replace('_', ' ');
+        return char.ToUpper(text[0]) + text[1..];
+    }
 
-<h1 class="h3 mb-3">@Model.Title</h1>
-
-<form method="get" class="row g-2 align-items-end mb-3">
+    static bool IsNumber(string column) =>
+        column.EndsWith("_id") || column.EndsWith("_mark") || column.EndsWith("_marks")
+        || column.EndsWith("_count") || column == "percentage";
+}
+<div class="page-head">
+    <h1>@Model.Title</h1>
+    <a class="no-print" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg> All reports</a>
+</div>
+<form method="get" class="paper row g-2 align-items-end mx-0 no-print">
     @foreach (var filter in Model.Filters)
     {
         <partial name="_Filter" model="filter" />
     }
-    <div class="col-auto">
-        <button type="submit" class="btn btn-primary">Show</button>
-    </div>
+    <div class="col-auto"><button type="submit" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg> Show report</button></div>
 </form>
 
 @if (Model.Error is not null)
 {
     <div class="alert alert-warning" role="alert">@Model.Error</div>
 }
-else if (Model.Columns is not null)
+else if (Model.Columns is null)
 {
-    if (Model.Rows.Count == 0)
-    {
-        <p>No data for this choice.</p>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-striped">
-                <thead>
+    <p>Make your selection, then select “Show report”.</p>
+}
+else if (Model.Rows.Count == 0)
+{
+    <div class="paper empty"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>No records for this selection. Try another one.</div>
+}
+else
+{
+    var visible = Enumerable.Range(0, Model.Columns.Count).Where(i => Model.Columns[i] != "user_role").ToList();
+    var status = Model.Columns.IndexOf("attempt_status");
+    <div class="page-head">
+        <span>@Model.Rows.Count @(Model.Rows.Count == 1 ? "row" : "rows")</span>
+        <button type="button" class="btn btn-outline-secondary no-print" data-print><svg class="icon" aria-hidden="true"><use href="#i-printer"/></svg> Print</button>
+    </div>
+    <div class="paper table-responsive" tabindex="0" role="region" aria-label="@Model.Title">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    @foreach (var i in visible)
+                    {
+                        <th scope="col" class="@(IsNumber(Model.Columns[i]) ? "num" : "")">@Heading(Model.Columns[i])</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
                     <tr>
-                        @foreach (var column in Model.Columns)
+                        @foreach (var i in visible)
                         {
-                            <th>@column.Replace('_', ' ')</th>
+                            var column = Model.Columns[i];
+                            var value = column == "result" && status >= 0 && row[status] == "InProgress" ? "In progress"
+                                : column.StartsWith("selected_") && row[i] == "" ? "Not answered"
+                                : row[i];
+                            <td class="@(IsNumber(column) ? "num" : "")">
+                                @if (column is "result" or "attempt_status")
+                                {
+                                    <span class="badge-state @(value is "Passed" or "Submitted" ? "pass" : value is "Failed" ? "fail" : "warn")">@value</span>
+                                }
+                                else
+                                {
+                                    @value
+                                }
+                            </td>
                         }
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach (var row in Model.Rows)
-                    {
-                        <tr>
-                            @foreach (var value in row)
-                            {
-                                <td>@value</td>
-                            }
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
+                }
+            </tbody>
+        </table>
+    </div>
 }
-
-<a asp-action="Index">All reports</a>

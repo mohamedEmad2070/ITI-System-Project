@@ -1,11 +1,18 @@
 @model ExamResultViewModel
 @{
     ViewData["Title"] = "Result";
+    var passed = Model.Result == "Pass";
+    var percent = Model.Total == 0 ? 0 : Model.Grade * 100 / Model.Total;
 }
-
-<h1 class="h3">@Model.ExamName</h1>
-<div class="alert @(Model.Result == "Pass" ? "alert-success" : "alert-danger")">
-    @Model.Result: @Model.Grade.ToString("0.##") of @Model.Total.ToString("0.##").
-    Pass mark is @Model.PassMarks.ToString("0.##").
+<div class="paper narrow text-center">
+    <h1 class="h4">@Model.ExamName</h1>
+    <p class="display-6 fw-bold @(passed ? "pass" : "fail")">@if (passed) { <svg class="icon" aria-hidden="true"><use href="#i-circle-check"/></svg> } else { <svg class="icon" aria-hidden="true"><use href="#i-circle-x"/></svg> } @(passed ? "Passed" : "Failed")</p>
+    <div class="score" style="--p:@((int)percent)" aria-hidden="true"><span>@percent.ToString("0")%</span></div>
+    <dl class="row text-start">
+        <dt class="col-7">Grade</dt><dd class="col-5 num">@Model.Grade.ToString("0.##")</dd>
+        <dt class="col-7">Total marks</dt><dd class="col-5 num">@Model.Total.ToString("0.##")</dd>
+        <dt class="col-7">Percentage</dt><dd class="col-5 num">@percent.ToString("0.#")%</dd>
+        <dt class="col-7">Pass mark</dt><dd class="col-5 num">@Model.PassMarks.ToString("0.##")</dd>
+    </dl>
+    <a class="btn btn-primary" asp-action="Index">Back to my exams</a>
 </div>
-<a asp-action="Index">Back to my exams</a>

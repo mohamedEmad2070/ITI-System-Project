@@ -3,21 +3,28 @@
     ViewData["Title"] = Model.ExamName;
     var number = 1;
 }
-
-<h1 class="h3 mb-3">@Model.ExamName</h1>
-
+<div class="page-head">
+    <h1>@Model.ExamName</h1>
+    <a class="btn btn-outline-secondary" asp-action="Index"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg> Back to my exams</a>
+</div>
 @foreach (var q in Model.Questions)
 {
     var first = q.First();
-    <h2 class="fs-5">@(number++). @first.QuestionText <small class="text-muted">(@first.Mark.ToString("0.##") marks)</small></h2>
-    <ul>
-        @foreach (var c in q)
-        {
-            <li class="@(Model.CorrectChoiceIds.Contains(c.ChoiceId) ? "text-success fw-bold" : "")">
-                @c.ChoiceText @(Model.CorrectChoiceIds.Contains(c.ChoiceId) ? "(correct)" : "")
-            </li>
-        }
-    </ul>
+    <section class="paper">
+        <h2 class="fs-5">@(number++). @first.QuestionText</h2>
+        <div class="text-muted mb-2">@first.Mark.ToString("0.##") marks</div>
+        <ol type="A" class="list-group">
+            @foreach (var c in q)
+            {
+                var correct = Model.CorrectChoiceIds.Contains(c.ChoiceId);
+                <li class="list-group-item d-flex gap-2">
+                    <span class="me-auto">@c.ChoiceText</span>
+                    @if (correct)
+                    {
+                        <span class="badge-state pass"><svg class="icon" aria-hidden="true"><use href="#i-circle-check"/></svg> Correct answer</span>
+                    }
+                </li>
+            }
+        </ol>
+    </section>
 }
-
-<a asp-action="Index">Back to my exams</a>

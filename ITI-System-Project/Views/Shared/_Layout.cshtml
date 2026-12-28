@@ -1,72 +1,102 @@
+@{
+    var current = ViewContext.RouteData.Values["controller"] as string;
+    var action = ViewContext.RouteData.Values["action"] as string;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var focus = ViewData["Focus"] is true;
+    var role = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Instructor") ? "Instructor" : "Student";
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] - ITI Examination System</title>
-    <script type="importmap"></script>
+    <link rel="icon"
+          type="image/webp"
+          href="~/favicon.ico.webp"
+          asp-append-version="true" />
+    <script>
+        (function () {
+            var theme = null, nav = null;
+            try { theme = localStorage.getItem('theme'); nav = localStorage.getItem('nav'); } catch (e) { }
+            document.documentElement.setAttribute('data-bs-theme', theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+            if (nav === 'collapsed') document.documentElement.classList.add('nav-collapsed');
+        })();
+    </script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/ITI_System_Project.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">ITI Examination System</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Home</a>
-                            </li>
-                        }
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Reports" asp-action="Index">Reports</a>
-                            </li>
-                        }
-                        @if (User.IsInRole("Instructor"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="InstructorExams" asp-action="Index">My exams</a>
-                            </li>
-                        }
-                        @if (User.IsInRole("Student"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="StudentExams" asp-action="Index">My exams</a>
-                            </li>
-                        }
-                    </ul>
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-flex align-items-center gap-2">
-                            <span>@User.Identity.Name</span>
-                            <button type="submit" class="btn btn-outline-secondary btn-sm">Log out</button>
-                        </form>
-                    }
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+    <partial name="_Icons" />
+    <a class="visually-hidden-focusable p-2" href="#main">Skip to content</a>
+    <div class="app">
+        @if (signedIn && !focus)
+        {
+            <aside class="sidebar offcanvas-lg offcanvas-start" id="sidebar" tabindex="-1" aria-label="Main navigation">
+                <div class="offcanvas-body">
+                    <a class="brand" asp-controller="Home" asp-action="Index"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-graduation-cap"/></svg></span><span class="label">ITI Exams</span></a>
+                    <nav class="side-nav">
+                        <a class="side-link" asp-controller="Home" asp-action="Index" title="Home" aria-current="@(current == "Home" ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#i-house"/></svg><span class="label">Home</span></a>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - ITI Examination System
+                        @if (role == "Admin")
+                        {
+                            <a class="side-link" asp-controller="Reports" asp-action="Index" title="All reports" aria-current="@(current == "Reports" && action == "Index" ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#i-chart-column"/></svg><span class="label">All reports</span></a>
+<a class="side-link" asp-controller="Reports" asp-action="StudentsByTrack" title="Students by track" aria-current="@(current == "Reports" && action == "StudentsByTrack" ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span class="label">Students by track</span></a>
+<a class="side-link" asp-controller="Reports" asp-action="StudentGrades" title="Student grades" aria-current="@(current == "Reports" && action == "StudentGrades" ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#i-award"/></svg><span class="label">Student grades</span></a>
+<a class="side-link" asp-controller="Reports" asp-action="InstructorCourses" title="Instructor courses" aria-current="@(current == "Reports" && action == "InstructorCourses" ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#i-user-check"/></svg><span class="label">Instructor courses</span></a>
+<a class="side-link" asp-controller="Reports" asp-action="CourseTopics" title="Course topics" aria-current="@(current == "Reports" && action == "CourseTopics" ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#i-book-open"/></svg><span class="label">Course topics</span></a>
+<a class="side-link" asp-controller="Reports" asp-action="ExamQuestions" title="Exam questions" aria-current="@(current == "Reports" && action == "ExamQuestions" ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#i-circle-help"/></svg><span class="label">Exam questions</span></a>
+<a class="side-link" asp-controller="Reports" asp-action="StudentAnswers" title="Student answers" aria-current="@(current == "Reports" && action == "StudentAnswers" ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#i-list-checks"/></svg><span class="label">Student answers</span></a>
+
+                        }
+                        else if (role == "Instructor")
+                        {
+                            <a class="side-link" asp-controller="InstructorExams" asp-action="Index" title="My exams" aria-current="@(current == "InstructorExams" && action != "Create" ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#i-file-text"/></svg><span class="label">My exams</span></a>
+<a class="side-link" asp-controller="InstructorExams" asp-action="Create" title="Generate exam" aria-current="@(current == "InstructorExams" && action == "Create" ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#i-circle-plus"/></svg><span class="label">Generate exam</span></a>
+
+                        }
+                        else
+                        {
+                            <a class="side-link" asp-controller="StudentExams" asp-action="Index" title="My exams" aria-current="@(current == "StudentExams" ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#i-file-text"/></svg><span class="label">My exams</span></a>
+
+                        }
+                    </nav>
+                </div>
+            </aside>
+        }
+        <div class="content">
+            @if (signedIn)
+            {
+                <header class="topbar">
+                    @if (focus)
+                    {
+                        <span class="brand m-0"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-graduation-cap"/></svg></span><span>Exam mode</span></span>
+                    }
+                    else
+                    {
+                        <button type="button" class="icon-btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open navigation"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+                        <button type="button" class="icon-btn d-none d-lg-grid" data-nav-toggle title="Collapse sidebar" aria-label="Collapse sidebar"><svg class="icon" aria-hidden="true"><use href="#i-panel-left"/></svg></button>
+                    }
+                    <span class="ms-auto"></span>
+                    <button type="button" class="icon-btn" data-theme-toggle title="Switch light or dark theme" aria-label="Switch light or dark theme"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+                    <div class="dropdown">
+                        <button class="user-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="avatar" aria-hidden="true">@(User.Identity!.Name![..1].ToUpper())</span>
+                            <span class="d-none d-sm-block text-start lh-sm">@(User.Identity!.Name)<small class="d-block text-muted">@role</small></span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="dropdown-item"><svg class="icon" aria-hidden="true"><use href="#i-log-out"/></svg> Log out</button>
+                            </form>
+                        </div>
+                    </div>
+                </header>
+            }
+            <main id="main" class="page">
+                @RenderBody()
+            </main>
         </div>
-    </footer>
+    </div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

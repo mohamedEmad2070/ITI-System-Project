@@ -1,70 +1,68 @@
 @model TakeExamViewModel
 @{
     ViewData["Title"] = Model.ExamName;
+    ViewData["Focus"] = true;
 }
+<div class="exam-bar">
+    <div class="me-auto"><h1 class="h5 m-0">@Model.ExamName</h1><span class="text-muted">@Model.CourseName</span></div>
+    <span><strong id="count">0</strong> of @Model.Questions.Count answered</span>
+    <span class="time-pill"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span class="visually-hidden">Time left</span><span id="timer" class="timer"></span></span>
+    <button type="button" class="btn btn-outline-secondary d-lg-none" data-bs-toggle="collapse" data-bs-target="#sheet" aria-controls="sheet" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-list-checks"/></svg> Answer sheet</button>
+</div>
+<div id="warning" class="visually-hidden" role="alert"></div>
 
-<div class="sticky-top bg-white border-bottom py-2 mb-3 d-flex justify-content-between">
-    <span>@Model.ExamName (@Model.CourseName)</span>
-    <span>Time left: <strong id="timer"></strong></span>
+<div class="exam-grid">
+    <nav id="sheet" class="sheet paper collapse d-lg-block" aria-label="Answer sheet">
+        <h2 class="h6">Answer sheet</h2>
+        <div class="sheet-nums">
+            @for (var i = 0; i < Model.Questions.Count; i++)
+            {
+                <a href="#q@(Model.Questions[i].QuestionId)" data-nav="@Model.Questions[i].QuestionId">@(i + 1)</a>
+            }
+        </div>
+        <button type="submit" form="exam" class="btn btn-primary w-100"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Finish exam</button>
+    </nav>
+
+    <form id="exam" asp-action="Finish" asp-route-id="@Model.AttemptId" method="post"
+          data-save-url="@Url.Action("SaveAnswer", new { id = Model.AttemptId })" data-seconds="@Model.SecondsLeft">
+        @for (var i = 0; i < Model.Questions.Count; i++)
+        {
+            var q = Model.Questions[i];
+            <fieldset class="paper question" id="q@(q.QuestionId)" data-id="@q.QuestionId">
+                <legend>@(i + 1). @q.Text</legend>
+                <div class="text-muted">@q.Mark.ToString("0.##") marks</div>
+                @for (var j = 0; j < q.Choices.Count; j++)
+                {
+                    var c = q.Choices[j];
+                    <label class="choice">
+                        <input type="radio" name="answers[@q.QuestionId]" value="@c.ChoiceId" checked="@(q.SelectedChoiceId == c.ChoiceId)" />
+                        <span class="bubble" aria-hidden="true">@((char)('A' + j))</span>
+                        <span>@c.Text</span>
+                    </label>
+                }
+                <div class="save" role="status"></div>
+            </fieldset>
+        }
+        <button type="submit" class="btn btn-primary">Finish exam</button>
+    </form>
 </div>
 
-<p id="status" class="text-danger" role="alert"></p>
-
-<form id="exam" asp-action="Finish" asp-route-id="@Model.AttemptId" method="post">
-    @for (var i = 0; i < Model.Questions.Count; i++)
-    {
-        var q = Model.Questions[i];
-        <fieldset class="mb-4">
-            <legend class="fs-5">@(i + 1). @q.Text <small class="text-muted">(@q.Mark.ToString("0.##") marks)</small></legend>
-            @foreach (var c in q.Choices)
-            {
-                <div class="form-check">
-                    <input class="form-check-input" type="radio" id="c@(c.ChoiceId)"
-                           name="answers[@q.QuestionId]" value="@c.ChoiceId"
-                           data-question="@q.QuestionId" checked="@(q.SelectedChoiceId == c.ChoiceId)" />
-                    <label class="form-check-label" for="c@(c.ChoiceId)">@c.Text</label>
-                </div>
-            }
-        </fieldset>
-    }
-    <button type="submit" class="btn btn-success">Finish exam</button>
-</form>
+<div class="modal fade" id="finishModal" tabindex="-1" aria-labelledby="finishTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header gap-3"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-triangle-alert"/></svg></span><h2 class="modal-title h5" id="finishTitle">Finish the exam?</h2></div>
+            <div class="modal-body">
+                <p id="unanswered" class="fw-bold"></p>
+                <p class="mb-0">You can’t change your answers after you finish.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep working</button>
+                <button type="button" class="btn btn-primary" id="confirmFinish">Finish exam</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
-    <script>
-        const form = document.getElementById('exam');
-        const status = document.getElementById('status');
-        const token = form.querySelector('[name="__RequestVerificationToken"]').value;
-        const saveUrl = '@Url.Action("SaveAnswer", new { id = Model.AttemptId })';
-        const endsAt = Date.now() + @Model.SecondsLeft * 1000;
-
-        form.addEventListener('change', async e => {
-            const body = new URLSearchParams({
-                questionId: e.target.dataset.question,
-                choiceId: e.target.value,
-                __RequestVerificationToken: token
-            });
-            try {
-                const response = await fetch(saveUrl, { method: 'POST', body });
-                status.textContent = response.ok && !response.redirected
-                    ? '' : 'The answer was not saved. Refresh the page.';
-            } catch {
-                status.textContent = 'No connection. The answer was not saved.';
-            }
-        });
-
-        form.addEventListener('submit', e => {
-            if (!confirm('Finish the exam? You cannot change your answers after that.'))
-                e.preventDefault();
-        });
-
-        function tick() {
-            const left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
-            document.getElementById('timer').textContent =
-                Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
-            if (left === 0) form.submit();   // no confirm when time is over
-            else setTimeout(tick, 1000);
-        }
-        tick();
-    </script>
+    <script src="~/js/exam.js" asp-append-version="true"></script>
 }
