@@ -3,12 +3,12 @@
     ViewData["Title"] = "My exams";
 }
 <div class="page-head"><h1>My exams</h1></div>
-
+ 
 @if (TempData["Error"] is string error)
 {
     <div class="alert alert-danger" role="alert">@error</div>
 }
-
+ 
 @if (Model.InProgress.Count > 0)
 {
     <h2 class="h5">In progress</h2>
@@ -23,7 +23,7 @@
         </div>
     }
 }
-
+ 
 <h2 class="h5">Available</h2>
 @if (Model.Available.Count == 0)
 {
@@ -46,9 +46,16 @@ else
                         <td class="num">@e.DurationMinutes</td>
                         <td class="num">@e.PassMarks.ToString("0.##")</td>
                         <td class="text-end">
-                            <form asp-action="Start" asp-route-examId="@e.ExamId" method="post">
-                                <button type="submit" class="btn btn-primary btn-sm text-nowrap"><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg> Start exam</button>
-                            </form>
+                            @if (e.ExamDate == DateOnly.FromDateTime(Model.Now))
+                            {
+                                <form asp-action="Start" asp-route-examId="@e.ExamId" method="post">
+                                    <button type="submit" class="btn btn-primary btn-sm text-nowrap"><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg> Start exam</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted text-nowrap">Opens on its date</span>
+                            }
                         </td>
                     </tr>
                 }
@@ -56,7 +63,7 @@ else
         </table>
     </div>
 }
-
+ 
 <h2 class="h5">Results</h2>
 @if (Model.Past.Count == 0)
 {
@@ -81,6 +88,14 @@ else
                         <td><span class="badge-state @(passed ? "pass" : "fail")">@(passed ? "Passed" : "Failed")</span></td>
                         <td class="text-end">
                             <a class="btn btn-outline-secondary btn-sm text-nowrap" asp-action="Result" asp-route-id="@p.AttemptId">View result</a>
+                            @if (Model.Now >= p.ReviewOpensAt)
+                            {
+                                <a class="btn btn-outline-secondary btn-sm text-nowrap" asp-action="Review" asp-route-id="@p.AttemptId">Review answers</a>
+                            }
+                            else
+                            {
+                                <small class="d-block text-muted">Review opens @p.ReviewOpensAt.ToString("yyyy-MM-dd HH:mm")</small>
+                            }
                         </td>
                     </tr>
                 }
@@ -88,3 +103,4 @@ else
         </table>
     </div>
 }
+ 

@@ -24,12 +24,26 @@ public record OpenAttempt(int AttemptId, string ExamName, string CourseName, Dat
 // A submitted attempt listed under "Results"
 public record PastAttempt(
     int AttemptId, string ExamName, string CourseName, DateTime? SubmitTime,
-    decimal Grade, decimal Total, string Result);
+    decimal Grade, decimal Total, string Result,
+    DateOnly ExamDate, int DurationMinutes)
+{
+    // After the exam day, plus the duration for anyone who started just before midnight.
+    // The extra minute covers the automatic submit.
+    public static DateTime OpensAt(DateOnly examDate, int durationMinutes) =>
+        examDate.ToDateTime(TimeOnly.MinValue).AddDays(1).AddMinutes(durationMinutes + 1);
+
+    public DateTime ReviewOpensAt => OpensAt(ExamDate, DurationMinutes);
+}
+
+public record ExamReviewViewModel(
+    string ExamName, List<IGrouping<int, ExamQuestionRow>> Questions,
+    HashSet<int> CorrectChoiceIds, Dictionary<int, int> Selected);
 
 public record StudentExamsViewModel(
     List<OpenAttempt> InProgress,
     List<AvailableExamRow> Available,
-    List<PastAttempt> Past);
+    List<PastAttempt> Past,
+    DateTime Now);
 
 // Row returned by dbo.usp_GetExamQuestions (one row per choice)
 public class ExamQuestionRow

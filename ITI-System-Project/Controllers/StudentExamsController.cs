@@ -37,13 +37,54 @@ public class StudentExamsController : Controller
             orderby a.SubmitTime descending
             select new PastAttempt(
                 a.AttemptId, a.Exam.ExamName, a.Exam.InstructorCourse.Course.CourseName,
-                a.SubmitTime, r.TotalGrade ?? 0, t.TotalMarks ?? 0, r.Result!))
+                a.SubmitTime, r.TotalGrade ?? 0, t.TotalMarks ?? 0, r.Result!,
+                a.Exam.ExamDate, a.Exam.DurationMinutes))
             .ToListAsync();
 
         return View(new StudentExamsViewModel(
             open.Select(ToOpenAttempt).ToList(),
             available,
-            past));
+            past,
+            await DatabaseNow()));
+    }
+
+    // Correct answers are shown only after the exam is closed for everyone
+    public async Task<IActionResult> Review(int id)
+    {
+        var userId = UserId;
+        var attempt = await _db.ExamAttempts
+            .Where(a => a.AttemptId == id
+                        && a.Student.UserId == userId
+                        && a.AttemptStatus == "Submitted")
+            .Select(a => new { a.ExamId, a.Exam.ExamName, a.Exam.ExamDate, a.Exam.DurationMinutes })
+            .FirstOrDefaultAsync();
+        if (attempt is null)
+            return NotFound();
+
+        // Checked here too, so typing the address does not work early
+        if (await DatabaseNow() < PastAttempt.OpensAt(attempt.ExamDate, attempt.DurationMinutes))
+        {
+            TempData["Error"] = "You can review your answers after the exam closes for everyone.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var examId = attempt.ExamId;
+        var rows = await _db.Database
+            .SqlQuery<ExamQuestionRow>($"EXEC dbo.usp_GetExamQuestions @ExamID = {examId}")
+            .ToListAsync();
+
+        var correct = await _db.Choices
+            .Where(c => c.IsCorrect && c.Question.ExamQuestions.Any(q => q.ExamId == examId))
+            .Select(c => c.ChoiceId)
+            .ToListAsync();
+
+        var selected = await _db.Answers
+            .Where(a => a.AttemptId == id)
+            .ToDictionaryAsync(a => a.QuestionId, a => a.ChoiceId);
+
+        return View(new ExamReviewViewModel(
+            attempt.ExamName, rows.GroupBy(r => r.QuestionId).ToList(),
+            correct.ToHashSet(), selected));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -181,14 +222,18 @@ public class StudentExamsController : Controller
     }
 
     // The database clock is used because start_time comes from it
-    private async Task<int> SecondsLeft(AttemptData attempt)
+    private async Task<DateTime> DatabaseNow()
     {
         var now = await _db.Database
             .SqlQuery<DateTime>($"SELECT SYSDATETIME() AS Value")
             .ToListAsync();
+        return now[0];
+    }
 
+    private async Task<int> SecondsLeft(AttemptData attempt)
+    {
         var endsAt = attempt.StartTime.AddMinutes(attempt.DurationMinutes);
-        return (int)(endsAt - now[0]).TotalSeconds;
+        return (int)(endsAt - await DatabaseNow()).TotalSeconds;
     }
 
     private async Task Save(int attemptId, int examId, int questionId, int choiceId)
