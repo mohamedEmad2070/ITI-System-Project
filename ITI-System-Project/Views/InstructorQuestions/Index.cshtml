@@ -1,0 +1,211 @@
+@model IEnumerable<ITI_System_Project.Models.Question>
+
+@{
+    ViewData["Title"] = "Question Bank";
+}
+
+<h2>Question Bank</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<a asp-action="Create" class="btn btn-primary mb-3">
+    Create New Question
+</a>
+
+<!-- Filters -->
+<form asp-action="Index" method="get" class="card p-3 mb-4">
+    <div class="row g-3">
+
+        <div class="col-md-3">
+            <label class="form-label">Search</label>
+            <input type="text"
+                   name="search"
+                   value="@ViewBag.Search"
+                   class="form-control"
+                   placeholder="Search question..." />
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Course</label>
+            <select name="courseId" class="form-select">
+                <option value="">All Courses</option>
+
+                @foreach (var course in (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Courses)
+                {
+                    <option value="@course.Value"
+                            selected="@(ViewBag.CourseId?.ToString() == course.Value)">
+                        @course.Text
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Question Type</label>
+            <select name="questionType" class="form-select">
+                <option value="">All Types</option>
+
+                <option value="MCQ"
+                        selected="@(ViewBag.QuestionType == "MCQ")">
+                    MCQ
+                </option>
+
+                <option value="TrueFalse"
+                        selected="@(ViewBag.QuestionType == "TrueFalse")">
+                    True / False
+                </option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Difficulty</label>
+            <select name="difficultyLevel" class="form-select">
+                <option value="">All Levels</option>
+
+                <option value="Easy"
+                        selected="@(ViewBag.DifficultyLevel == "Easy")">
+                    Easy
+                </option>
+
+                <option value="Medium"
+                        selected="@(ViewBag.DifficultyLevel == "Medium")">
+                    Medium
+                </option>
+
+                <option value="Hard"
+                        selected="@(ViewBag.DifficultyLevel == "Hard")">
+                    Hard
+                </option>
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-primary">
+                Filter
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Reset
+            </a>
+        </div>
+
+    </div>
+</form>
+
+<!-- Questions -->
+@if (!Model.Any())
+{
+    <p>No questions found.</p>
+}
+else
+{
+    @foreach (var question in Model)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h5>@question.QuestionText</h5>
+
+                <p>Course: @question.Course.CourseName</p>
+                <p>Type: @question.QuestionType</p>
+                <p>Difficulty: @question.DifficultyLevel</p>
+                <p>Mark: @question.DefaultMark</p>
+
+                <ul>
+                    @foreach (var choice in question.Choices)
+                    {
+                        <li>
+                            @choice.ChoiceText
+
+                            @if (choice.IsCorrect)
+                            {
+                                <strong class="text-success">
+                                    (Correct)
+                                </strong>
+                            }
+                        </li>
+                    }
+                </ul>
+
+                <!-- Delete Button -->
+                <button type="button"
+                        class="btn btn-danger btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteModal-@question.QuestionId">
+                    Delete
+                </button>
+
+                <!-- Delete Confirmation Modal -->
+                <div class="modal fade"
+                     id="deleteModal-@question.QuestionId"
+                     tabindex="-1"
+                     aria-labelledby="deleteModalLabel-@question.QuestionId"
+                     aria-hidden="true">
+
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+
+                            <div class="modal-header">
+                                <h5 class="modal-title"
+                                    id="deleteModalLabel-@question.QuestionId">
+                                    Confirm Delete
+                                </h5>
+
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal"
+                                        aria-label="Close">
+                                </button>
+                            </div>
+
+                            <div class="modal-body">
+                                Are you sure you want to delete this question?
+
+                                <p class="mt-2 mb-0">
+                                    <strong>@question.QuestionText</strong>
+                                </p>
+                            </div>
+
+                            <div class="modal-footer">
+
+                                <button type="button"
+                                        class="btn btn-secondary"
+                                        data-bs-dismiss="modal">
+                                    Cancel
+                                </button>
+
+                                <form asp-action="Delete"
+                                      asp-route-id="@question.QuestionId"
+                                      method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit"
+                                            class="btn btn-danger">
+                                        Yes, Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    }
+}

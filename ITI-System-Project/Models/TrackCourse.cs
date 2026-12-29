@@ -14,4 +14,5 @@ public partial class TrackCourse
     public virtual ICollection<StudentCourse> StudentCourses { get; set; } = new List<StudentCourse>();
 
     public virtual Track Track { get; set; } = null!;
+
 }

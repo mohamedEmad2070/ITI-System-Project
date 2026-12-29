@@ -1,36 +1,151 @@
 @model List<InstructorExamItem>
+
 @{
     ViewData["Title"] = "My exams";
 }
+
 <div class="page-head">
     <h1>My exams</h1>
-    <a class="btn btn-primary" asp-action="Create"><svg class="icon" aria-hidden="true"><use href="#i-circle-plus"/></svg> Generate exam</a>
+
+    <a class="btn btn-primary" asp-action="Create">
+        Generate exam
+    </a>
 </div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
 @if (Model.Count == 0)
 {
-    <div class="paper empty"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>You have no exams yet. Select “Generate exam” to create one.</div>
+    <div class="paper p-4 text-center">
+        <h5>No exams yet</h5>
+        <p>You haven't generated any exams.</p>
+    </div>
 }
 else
 {
     <div class="paper table-responsive">
-        <table class="table table-hover">
+        <table class="table table-hover align-middle">
             <thead>
-                <tr><th>Exam</th><th>Course</th><th>Date</th><th class="num">Minutes</th><th class="num">Pass mark</th><th class="num">Questions</th><th class="num">Attempts</th></tr>
+                <tr>
+                    <th>Exam</th>
+                    <th>Course</th>
+                    <th>Date</th>
+                    <th class="num">Minutes</th>
+                    <th class="num">Pass mark</th>
+                    <th class="num">Questions</th>
+                    <th class="num">Attempts</th>
+                    <th>Actions</th>
+                </tr>
             </thead>
+
             <tbody>
                 @foreach (var e in Model)
                 {
                     <tr>
-                        <td><a class="fw-bold" asp-action="Details" asp-route-id="@e.ExamId">@e.ExamName</a></td>
+                        <td>
+                            <a class="fw-bold"
+                               asp-action="Details"
+                               asp-route-id="@e.ExamId">
+                                @e.ExamName
+                            </a>
+                        </td>
+
                         <td>@e.CourseName</td>
-                        <td class="text-nowrap">@e.ExamDate.ToString("yyyy-MM-dd")</td>
+
+                        <td class="text-nowrap">
+                            @e.ExamDate.ToString("yyyy-MM-dd")
+                        </td>
+
                         <td class="num">@e.DurationMinutes</td>
-                        <td class="num">@e.PassMarks.ToString("0.##")</td>
+
+                        <td class="num">
+                            @e.PassMarks.ToString("0.##")
+                        </td>
+
                         <td class="num">@e.Questions</td>
+
                         <td class="num">@e.Attempts</td>
+
+                        <td>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#deleteModal-@e.ExamId">
+                                Delete
+                            </button>
+                        </td>
                     </tr>
                 }
             </tbody>
         </table>
+
+        @foreach (var e in Model)
+        {
+            <div class="modal fade"
+                 id="deleteModal-@e.ExamId"
+                 tabindex="-1"
+                 aria-labelledby="deleteModalLabel-@e.ExamId"
+                 aria-hidden="true">
+
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+
+                        <div class="modal-header">
+                            <h5 class="modal-title"
+                                id="deleteModalLabel-@e.ExamId">
+                                Confirm Delete
+                            </h5>
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Close">
+                            </button>
+                        </div>
+
+                        <div class="modal-body">
+                            Are you sure you want to delete this exam?
+
+                            <p class="fw-bold mt-2 mb-0">
+                                @e.ExamName
+                            </p>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+
+                            <form asp-action="Delete"
+                                  asp-route-id="@e.ExamId"
+                                  method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="btn btn-danger">
+                                    Yes, Delete
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
     </div>
 }
