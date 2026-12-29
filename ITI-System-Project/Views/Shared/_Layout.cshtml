@@ -49,12 +49,43 @@
 <a class="side-link" asp-controller="Reports" asp-action="StudentAnswers" title="Student answers" aria-current="@(current == "Reports" && action == "StudentAnswers" ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#i-list-checks"/></svg><span class="label">Student answers</span></a>
 
                         }
+                        
                         else if (role == "Instructor")
                         {
-                            <a class="side-link" asp-controller="InstructorExams" asp-action="Index" title="My exams" aria-current="@(current == "InstructorExams" && action != "Create" ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#i-file-text"/></svg><span class="label">My exams</span></a>
-<a class="side-link" asp-controller="InstructorExams" asp-action="Create" title="Generate exam" aria-current="@(current == "InstructorExams" && action == "Create" ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#i-circle-plus"/></svg><span class="label">Generate exam</span></a>
+                            <a class="side-link"
+                               asp-controller="InstructorExams"
+                               asp-action="Index"
+                               title="My exams"
+                               aria-current="@(current == "InstructorExams" && action != "Create" ? "page" : null)">
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-file-text" />
+                                </svg>
+                                <span class="label">My exams</span>
+                            </a>
 
+                            <a class="side-link"
+                               asp-controller="InstructorExams"
+                               asp-action="Create"
+                               title="Generate exam"
+                               aria-current="@(current == "InstructorExams" && action == "Create" ? "page" : null)">
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-circle-plus" />
+                                </svg>
+                                <span class="label">Generate exam</span>
+                            </a>
+
+                            <a class="side-link"
+                               asp-controller="InstructorQuestions"
+                               asp-action="Index"
+                               title="Question Bank"
+                               aria-current="@(current == "InstructorQuestions" ? "page" : null)">
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-book-open" />
+                                </svg>
+                                <span class="label">Question Bank</span>
+                            </a>
                         }
+
                         else
                         {
                             <a class="side-link" asp-controller="StudentExams" asp-action="Index" title="My exams" aria-current="@(current == "StudentExams" ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#i-file-text"/></svg><span class="label">My exams</span></a>
