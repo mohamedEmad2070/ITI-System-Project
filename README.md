@@ -128,10 +128,10 @@ Then open the local address shown in the terminal.
 
 <table align="center">
   <tr>
-    <td align="center"><strong>Yasmin Sofian</strong></td>
-    <td align="center"><strong>Kirillos Osama</strong></td>
-    <td align="center"><strong>Mohamed Emad</strong></td>
-    <td align="center"><strong>Basma Mohamed</strong></td>
-    <td align="center"><strong>Salma Naguib</strong></td>
+    <td align="center"><strong>Yasmin</strong></td>
+    <td align="center"><strong>Kerillos</strong></td>
+    <td align="center"><strong>Mohamed</strong></td>
+    <td align="center"><strong>Basmla</strong></td>
+    <td align="center"><strong>Salma </strong></td>
   </tr>
 </table>
